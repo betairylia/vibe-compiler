@@ -22,6 +22,25 @@ You do this:
 
 > Think of a giant prompt that you can own and polish and never get lost.
 
+## How the compiler checks itself (draft)
+
+- Before anything else, the LLM rewrites the changed part of your `.vibe` as an IR: the same content, with no room for two readings. It talks only about observations (values your `.vibe` mentions that can be seen from outside the code) and predicates over them. It never mentions the code, so it works for any language.
+- When your words allow two results that you would notice, you get a question as a small scenario ("the player saves at 5 stamina while exhausted, then loads: can they run?"). You answer by editing the `.vibe`.
+- If your project can record what happens as a trace, a small tool checks the trace against the IR, and compares traces before and after a change. No trace: the LLM checks by reading, like before, and tells you so.
+- The code can have any structure. The only thing the workflow adds to it is probes that record observations.
+
+Try it on the example below:
+
+```
+python examples/stamina/sim.py > trace.jsonl
+python skills/spec-align/vbc.py check examples/stamina/stamina.py --trace trace.jsonl
+python examples/stamina/sim.py --bug clear10 > bad.jsonl
+python skills/spec-align/vbc.py check examples/stamina/stamina.py --trace bad.jsonl
+python skills/spec-align/vbc.py diff trace.jsonl bad.jsonl --ir examples/stamina/stamina.py
+```
+
+To try the two commands on a toy project, with no engine and no build: `bash examples/stamina/make-toy.sh`, open `toy-stamina/` in Claude Code and type `/spec-align`.
+
 ## Example: Stamina bar
 
 One may write this in their `Specs/stamina.vibe`:

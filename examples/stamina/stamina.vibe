@@ -1,0 +1,25 @@
+The player has stamina. Running uses it. Walking or standing refills it.
+At 0 stamina the player cannot run until stamina is back at 20%.
+The UI shows stamina as a bar above the player's head.
+
+```csharp
+Stamina : Component {
+    float current, max;   // max = 100 by default
+    bool exhausted;       // true at 0, false again at 20% of max
+}
+
+// Saved in the save file. strict: exactly these fields, no more.
+strict SavedStamina { float current; }
+
+StaminaSystem : time O(players) // every tick
+{
+    if (player is running && !exhausted) current -= 15 * dt;
+    else                                 current += 10 * dt;
+    clamp current to 0..max;
+    update exhausted;
+}
+
+StaminaBar { A UI bar that follows the player's head. Hidden when full. }
+
+// TODO: food gives more max stamina
+```
